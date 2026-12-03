@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estrazione Secret Santa</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f3efe6;
+            color: #1b1b1b;
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 70px 20px 40px;
+            overflow-x: hidden;
+        }
+
+        .info {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 20;
+        }
+
+        .info-tasto {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid #1b1b1b;
+            background: #fff;
+            color: #1b1b1b;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 17px;
+            font-style: italic;
+            font-weight: 700;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .info-testo {
+            position: absolute;
+            top: 38px;
+            right: 0;
+            width: 220px;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #6b6458;
+            border: 1px solid #d6cfc1;
+            background: #faf8f3;
+            padding: 9px 11px;
+            border-radius: 6px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .info-testo b {
+            color: #1b1b1b;
+        }
+
+        .scheda {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border: 1px solid #ded7c9;
+            border-radius: 10px;
+            padding: 32px 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .timbro {
+            display: inline-block;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #b3261e;
+            border: 1.5px solid #b3261e;
+            padding: 3px 8px;
+            border-radius: 4px;
+            transform: rotate(-3deg);
+            margin-bottom: 16px;
+        }
+
+        .timbro-ss {
+            position: relative;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            padding: 4px 14px;
+            border-width: 2.5px;
+            transform: rotate(-8deg);
+            margin: 14px 0 22px;
+        }
+
+        .cappello {
+            position: absolute;
+            top: -24px;
+            right: -20px;
+            width: 40px;
+            height: 38px;
+            transform: rotate(22deg);
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+        }
+
+        .sotto {
+            margin: 0 0 24px;
+            color: #6b6458;
+        }
+
+        input {
+            width: 100%;
+            font-size: 22px;
+            font-family: "SF Mono", Menlo, Consolas, monospace;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            padding: 12px;
+            border: 1.5px solid #cfc7b8;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1b1b1b;
+        }
+
+        input::placeholder {
+            font-size: 15px;
+            letter-spacing: 0;
+            text-transform: none;
+            font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .principale {
+            width: 100%;
+            margin-top: 12px;
+            padding: 14px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            background: #1b1b1b;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .principale:active {
+            transform: scale(0.98);
+        }
+
+        .messaggio {
+            min-height: 24px;
+            margin-top: 14px;
+            color: #b3261e;
+            font-weight: 500;
+        }
+
+        .scuoti {
+            animation: scuoti 0.35s;
+        }
+
+        @keyframes scuoti {
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        /* caricamento */
+
+        .frase-caricamento {
+            min-height: 48px;
+            font-family: "SF Mono", Menlo, Consolas, monospace;
+            font-size: 15px;
+            margin: 10px 0 18px;
+        }
+
+        .barra {
+            height: 6px;
+            background: #ece6da;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .barra div {
+            height: 100%;
+            width: 0;
+            background: #1b1b1b;
+            transition: width 0.9s ease;
+        }
+
+        /* risultato */
+
+        .etichetta {
+            color: #6b6458;
+            margin: 0;
+        }
+
+        .nome {
+            font-size: 40px;
+            font-weight: 800;
+            margin: 8px 0 10px;
+            animation: entra 0.5s ease;
+        }
+
+        @keyframes entra {
+            from { transform: scale(0.6); opacity: 0; }
+            to   { transform: scale(1);   opacity: 1; }
+        }
+
+        .commento {
+            color: #6b6458;
+            font-style: italic;
+            margin: 0 0 28px;
+        }
+
+        .ripesca {
+            padding: 10px 16px;
+            background: #fff;
+            color: #1b1b1b;
+            border: 1.5px solid #1b1b1b;
+            border-radius: 8px;
+            transition: left 0.15s, top 0.15s;
+            touch-action: none;
+        }
+
+        .ripesca.scappa {
+            position: fixed;
+            z-index: 10;
+        }
+
+        .presa-in-giro {
+            min-height: 22px;
+            margin-top: 12px;
+            color: #b3261e;
+            font-weight: 500;
+        }
+
+        .nascosto {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="info">
+        <button class="info-tasto" id="info-tasto" type="button">i</button>
+        <div class="info-testo nascosto" id="info-testo">
+            <b>Info:</b> il partecipante rinuncia a qualsiasi lamentela sul regalo ricevuto.
+        </div>
+    </div>
+
+    <main class="scheda">
+
+        <!-- 1. inserimento codice -->
+        <section id="schermata-codice">
+            <div class="timbro timbro-ss">
+                SS26
+
+                <svg class="cappello" viewBox="0 0 40 38" aria-hidden="true">
+                    <path d="M6 30 C 8 16, 18 4, 30 6 C 34 7, 36 12, 35 16 C 30 13, 26 16, 30 30 Z" fill="#c62828"/>
+                    <rect x="3" y="27" width="30" height="8" rx="4" fill="#fff" stroke="#e0dcd3"/>
+                    <circle cx="35" cy="17" r="4.5" fill="#fff" stroke="#e0dcd3"/>
+                </svg>
+            </div>
+            <h1>Estrazione Secret Santa</h1>
+            <p class="sotto">Inserisci il tuo codice</p>
+
+            <form id="modulo">
+                <input id="codice" placeholder="Codice personale" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                <button class="principale" type="submit">Scopri la tua condanna</button>
+            </form>
+
+            <div class="messaggio" id="messaggio"></div>
+        </section>
+
+        <!-- 2. caricamento -->
+        <section id="schermata-caricamento" class="nascosto">
+            <div class="timbro">Elaborazione</div>
+            <div class="frase-caricamento" id="frase-caricamento"></div>
+            <div class="barra"><div id="barra"></div></div>
+        </section>
+
+        <!-- 3. risultato -->
+        <section id="schermata-risultato" class="nascosto">
+            <div class="timbro">Esito</div>
+            <p class="etichetta" id="etichetta">Devi fare il regalo a</p>
+            <div class="nome" id="nome"></div>
+            <p class="commento" id="commento"></p>
+
+            <button class="ripesca" id="ripesca" type="button">Non mi piace, ripesca</button>
+            <div class="presa-in-giro" id="presa-in-giro"></div>
+        </section>
+
+    </main>
+
+<script>
+    const DATI = {"salt": "791646d042675693e51299c4306da926", "iterazioni": 200000, "voci": {"a50481c7b24e26f1edce0f0221eed86d": "6f604d772f6379080970da3001374fc84c7202a52c93dacb0f7b77f7bd431812e5f70befacb771835902b31a900f661a008bc889358ef37c9ebdc931f66139b3", "6f64f7faa072387f7a7f969f1f5feaae": "bd31f97fe205c6702d65c226e9ae45d77dc77826fee530d28645364e218ab62a8ce02b58c08eafe73dd4083687ce8a5b9266987a2577cbbe320e4dc11a8b61c8", "025b0893b98a7a9519c835390b49b4bc": "06e74d999d3b4f0edd8be02d5810f58a5eb9fa7f001140fabbd75a18ea0c84525d5a60b25b1e39f62fcdb75ae5d48a0a084c450bacae75eb6647e4b29b231dcf", "98a8a5785da38e0b8f7a65f982efdbca": "499eb7b1ac5b9b5443ec173f23eb10eac06c167bfcf049f1323f08df34bccf4c3d06f9c9256581c6b35627f80c61c816e46ebbc1bca41e7f51527885597a9bb8", "98dd3c6bd01dbfc39f9772d8dc948e43": "78b103307475172f143dbf2100eae437bdb20835efe41629aab3c9cc1d43921d03269e29a437541285d1b80b2cf7cde63a080d634f96ba9e2a2a07e24786b95e", "bd319dfeeb49173e1524e2a299a5e05c": "4c63633844764ab78d0295098a614b0b041cd457326545e9de1e382b17afa5a90c8671866194c07421ed0e16ce2badde8f807bb7c1bfb105cfc5c8141c8a05d0", "73c587dfdcaa73506afe963a63c83901": "dbd7fed073904addc331a11c201c9746f6f1227c71e15512cbd7bf6e18fae956057d0dff8abe259b6e680f2642ea32132629084eb562ede07204764ab0c6a68c", "5501adef2a49e4968507da948572e08e": "eb4aa6255b0bf528e11132882e9cbbd7378dc940a7204b252e457b1e28ae5fa9f739a124736aec1b4ee9896d23d2a6d882061e5a348fd33ad481a3a262410866", "9bdcb873e87ec6aaa5582c535ec7520c": "de97827183c01ba6b1c523e81df0d40c68bdae7749b7abe0418c0e284f83283a5b4c749d3a809f1d7553eb95d6c39caeddc4416b0f9a8fcfa98872c9b6fa84c4", "646249135e81799cdffa1494cb84f9ef": "e1a5dc37a84484119f881d2eb3360c8966ccad2bbd46686f8afdc38e55636cc945a81806188e4de6cb998d6855e9c8d180c363a1ef9d2711e48d347ae0ee1f9a", "c77c7e592eec8c8b78968045629bd4bf": "3daca16d0cb1659ec3c91573100e6f4e36910db1325be59556f67624c995e9c25fa2262133e3875fa4e70cf2e698a0e821c170b51e4d466a82bb4fba7d629edd", "d4ce78433ef61d66832a3749d48d1fad": "64662511083ac01e2222e2aaf89541067e88d81ec16baabed9f5ed57d8e67d26702082f579488f9389666f33b7800cf0e7e3e5f37cf7a91b2f35458e556cb0c8", "bfc918b55b40e91c2033c17c8c8daddc": "ed48b7c4148a7ea97ef3472b334b9453f54cfafcecf31a270fbfdce6aac671e94b2ea50b0b6d1f6988f45cc054093d13c59fcd535a877f2d6ae6bfb40b938fbf", "acca0ce444e5fc7158668560d1358b70": "be151697bde6698d5ac7d9a281ce61205d2e703e41ffcc9d203ecd235236bdcb9565c16e62b5b00aa60c50f1162e7e460a21561235c764b7a68f05eb19d23077"}, "nomi": ["angelino", "faggio", "fede", "foga", "gulli", "keoma", "lollo", "london", "louis", "nives", "quaglio", "seba", "talla", "vi"]};
+
+
+    // ---------- frasi ----------
+
+    const FRASI_ERRORE = [
+        "No.",
+        "Neanche vicino.",
+        "Stai tirando a caso, si vede.",
+        "Riprova. Con calma. Leggendo.",
+        "Il codice te l'hanno mandato su WhatsApp. Scorri.",
+        "Sbagliato. Ma apprezziamo l'impegno.",
+        "Questo codice non esiste. Come la tua puntualità.",
+        "Hai copiato male. Succede. A te spesso."
+    ];
+
+    const FRASI_TROPPI_ERRORI = [
+        "Ok, adesso basta.",
+        "Stai cercando di sbirciare? Bello. Molto bello.",
+        "Tentativo numero [X]. Ci stiamo preoccupando.",
+        "Chiedi aiuto a qualcuno che sa leggere."
+    ];
+
+    const FRASI_CARICAMENTO = [
+        "Verifica identità...",
+        "Calcolo del livello di tirchieria...",
+        "Analisi dei regali brutti fatti negli anni passati...",
+        "Controllo dei precedenti...",
+        "Consultazione con un avvocato...",
+        "Valutazione della tua capacità di scegliere un regalo...",
+        "Esito: preoccupante...",
+        "Ricerca di qualcuno che ti sopporti...",
+        "Trattativa in corso..."
+    ];
+
+    const FRASI_COMMENTO = [
+        "Auguri.",
+        "Mi dispiace.",
+        "Poteva andarti peggio. Non molto, ma peggio.",
+        "Buona fortuna. Ne avrai bisogno.",
+        "Ricorda: lo scontrino è un gesto d'amore.",
+        "Niente calzini. Te lo chiediamo per favore.",
+        "Il sistema ti chiede scusa.",
+        "Sì, proprio lui/lei."
+    ];
+
+    const FRASI_SCAPPA = [
+        "Eh no.",
+        "Troppo lento.",
+        "Quasi.",
+        "Ci stai provando davvero?",
+        "Accetta il tuo destino."
+    ];
+
+    const FRASI_RIPESCAGGIO = [
+        "Ok, ripesco...",
+        "Rimescolo i nomi...",
+        "Calcolo di un nuovo abbinamento..."
+    ];
+
+    const FRASE_NOME = "Quello è un nome, non un codice. Se è il tuo: sappiamo come ti chiami, grazie. Se non è il tuo: ah, sbirciamo? Bello.";
+
+
+    // ---------- strumenti ----------
+
+    const $ = (id) => document.getElementById(id);
+    const aspetta = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+    // pesca una frase a caso, evitando di ripetere l'ultima
+    function pescatore(lista) {
+        let ultima = -1;
+
+        return function () {
+            let i;
+            do {
+                i = Math.floor(Math.random() * lista.length);
+            } while (lista.length > 1 && i === ultima);
+
+            ultima = i;
+            return lista[i];
+        };
+    }
+
+    const fraseErrore = pescatore(FRASI_ERRORE);
+    const fraseTroppiErrori = pescatore(FRASI_TROPPI_ERRORI);
+    const fraseCommento = pescatore(FRASI_COMMENTO);
+    const fraseScappa = pescatore(FRASI_SCAPPA);
+
+    function mostra(schermata) {
+        for (const id of ["schermata-codice", "schermata-caricamento", "schermata-risultato"]) {
+            $(id).classList.toggle("nascosto", id !== schermata);
+        }
+    }
+
+    function esadecimaleInByte(hex) {
+        const byte = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < byte.length; i++) {
+            byte[i] = parseInt(hex.substr(i * 2, 2), 16);
+        }
+        return byte;
+    }
+
+    function byteInEsadecimale(byte) {
+        return Array.from(byte, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+
+    // ---------- sblocco del nome ----------
+
+    async function sblocca(codice) {
+        const chiaveBase = await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(codice),
+            "PBKDF2",
+            false,
+            ["deriveBits"]
+        );
+
+        const bit = await crypto.subtle.deriveBits(
+            {
+                name: "PBKDF2",
+                hash: "SHA-256",
+                salt: esadecimaleInByte(DATI.salt),
+                iterations: DATI.iterazioni
+            },
+            chiaveBase,
+            (16 + 64) * 8
+        );
+
+        const chiave = new Uint8Array(bit);
+        const idVoce = byteInEsadecimale(chiave.slice(0, 16));
+        const bloccato = DATI.voci[idVoce];
+
+        if (!bloccato) {
+            return null;
+        }
+
+        const maschera = chiave.slice(16);
+        const nomeByte = esadecimaleInByte(bloccato).map((b, i) => b ^ maschera[i]);
+
+        return new TextDecoder().decode(nomeByte).replace(/\0+$/, "");
+    }
+
+
+    // ---------- inserimento codice ----------
+
+    let erroriDiFila = 0;
+    let tentativiTotali = 0;
+    let inCorso = false;
+
+    function sbaglio(testo) {
+        const box = $("messaggio");
+        box.textContent = testo;
+        box.classList.remove("scuoti");
+        void box.offsetWidth;
+        box.classList.add("scuoti");
+    }
+
+    $("modulo").addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        if (inCorso) return;
+
+        const scritto = $("codice").value.trim();
+        const codice = scritto.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+        if (!scritto) {
+            sbaglio("Il codice. Serve il codice.");
+            return;
+        }
+
+        // easter egg
+        if (scritto.toLowerCase() === "aiuto") {
+            sbaglio("No.");
+            return;
+        }
+
+        if (DATI.nomi.includes(scritto.toLowerCase())) {
+            sbaglio(FRASE_NOME);
+            return;
+        }
+
+        inCorso = true;
+        const nome = await sblocca(codice);
+        inCorso = false;
+
+        if (!nome) {
+            erroriDiFila++;
+            tentativiTotali++;
+
+            if (erroriDiFila >= 5) {
+                sbaglio(fraseTroppiErrori().replace("[X]", tentativiTotali));
+            } else {
+                sbaglio(fraseErrore());
+            }
+            return;
+        }
+
+        erroriDiFila = 0;
+        $("codice").blur();
+        await caricamento(nome);
+    });
+
+
+    // ---------- caricamento finto ----------
+
+    async function caricamento(nome) {
+        mostra("schermata-caricamento");
+
+        const frasi = [...FRASI_CARICAMENTO]
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 4);
+
+        frasi.push("Ok.");
+
+        for (let i = 0; i < frasi.length; i++) {
+            $("frase-caricamento").textContent = frasi[i];
+            $("barra").style.width = ((i + 1) / frasi.length * 100) + "%";
+            await aspetta(i === frasi.length - 1 ? 700 : 1300);
+        }
+
+        $("nome").textContent = nome;
+        $("commento").textContent = fraseCommento();
+        mostra("schermata-risultato");
+    }
+
+
+    // ---------- info in alto a destra ----------
+
+    $("info-tasto").addEventListener("click", (evento) => {
+        evento.stopPropagation();
+        $("info-testo").classList.toggle("nascosto");
+    });
+
+    document.addEventListener("click", (evento) => {
+        if (!evento.target.closest(".info")) {
+            $("info-testo").classList.add("nascosto");
+        }
+    });
+
+
+    // ---------- pulsante "Non mi piace, ripesca" ----------
+
+    const ripesca = $("ripesca");
+    const FUGHE_PRIMA_DI_ARRENDERSI = 7;
+    let fughe = 0;
+    let ignoraClick = false;
+
+    function scappa(evento) {
+        if (fughe >= FUGHE_PRIMA_DI_ARRENDERSI) return;
+
+        evento.preventDefault();
+        fughe++;
+        ignoraClick = true;
+
+        const larghezza = ripesca.offsetWidth;
+        const altezza = ripesca.offsetHeight;
+        const margine = 12;
+
+        const x = margine + Math.random() * (window.innerWidth - larghezza - margine * 2);
+        const y = margine + Math.random() * (window.innerHeight - altezza - margine * 2);
+
+        ripesca.classList.add("scappa");
+        ripesca.style.left = x + "px";
+        ripesca.style.top = y + "px";
+
+        $("presa-in-giro").textContent = fraseScappa();
+
+        if (fughe === FUGHE_PRIMA_DI_ARRENDERSI) {
+            setTimeout(() => {
+                $("presa-in-giro").textContent = "Va bene. Hai vinto. Premi pure.";
+                ignoraClick = false;
+            }, 400);
+        }
+    }
+
+    ripesca.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") scappa(e);
+    });
+
+    ripesca.addEventListener("pointerdown", scappa);
+
+    ripesca.addEventListener("click", async () => {
+        if (ignoraClick || fughe < FUGHE_PRIMA_DI_ARRENDERSI) {
+            ignoraClick = false;
+            return;
+        }
+
+        const nome = $("nome").textContent;
+        ripesca.classList.add("nascosto");
+        $("presa-in-giro").textContent = "";
+
+        mostra("schermata-caricamento");
+        $("barra").style.width = "0";
+
+        for (let i = 0; i < FRASI_RIPESCAGGIO.length; i++) {
+            $("frase-caricamento").textContent = FRASI_RIPESCAGGIO[i];
+            $("barra").style.width = ((i + 1) / FRASI_RIPESCAGGIO.length * 100) + "%";
+            await aspetta(1300);
+        }
+
+        $("etichetta").textContent = "Ripescato:";
+        $("commento").textContent = "Che fortuna eh.";
+        $("nome").textContent = nome;
+        mostra("schermata-risultato");
+    });
+</script>
+
+</body>
+</html>
