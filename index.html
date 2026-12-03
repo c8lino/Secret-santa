@@ -259,141 +259,353 @@
             font-size: 14px;
         }
 
-        /* carta regalo a tutto schermo */
+        /* ---------- pacco ---------- */
 
-        .carta-regalo {
+        .pacco {
             position: fixed;
             inset: 0;
             z-index: 30;
-            clip-path: circle(0% at 50% 50%);
-            transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-            cursor: pointer;
+            perspective: 1400px;
             touch-action: none;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
 
-        .carta-regalo.aperta {
-            clip-path: circle(150% at 50% 50%);
-        }
-
-        .carta-regalo.strappata {
-            clip-path: none;
-            pointer-events: none;
+        /* colori delle tre versioni */
+        .pacco.colori {
+            --carta: #8e1b22;
+            --carta-chiara: #a8262e;
+            --nastro-scuro: #b8860b;
+            --nastro: #e3b236;
+            --nastro-chiaro: #fbe58e;
         }
 
         .meta {
             position: absolute;
             inset: 0;
-            transition: transform 1s cubic-bezier(0.5, 0, 0.75, 0);
+            transform-style: preserve-3d;
         }
 
-        .strappata .meta {
-            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.35));
-        }
+        .meta.sx { transform-origin: 0% 50%; }
+        .meta.dx { transform-origin: 100% 50%; }
 
-        .meta .foglio,
-        .meta .spessore {
+        .foglio,
+        .spessore {
             position: absolute;
             inset: 0;
         }
 
-        /* carta rossa con texture leggera e nastro dorato al centro */
-        .meta .foglio {
-            background:
-                linear-gradient(
-                    90deg,
-                    transparent calc(50% - 22px),
-                    #d9a520 calc(50% - 22px),
-                    #f3cd4b calc(50% - 8px),
-                    #e2b12c 50%,
-                    #f3cd4b calc(50% + 8px),
-                    #d9a520 calc(50% + 22px),
-                    transparent calc(50% + 22px)
-                ),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-                radial-gradient(circle at 50% 40%, #d32f2f, #a91e22 75%);
-        }
-
-        /* bordo bianco della carta strappata: si vede solo dopo lo strappo */
-        .meta .spessore {
-            background: #fbf7f0;
+        .spessore {
+            background: #fbf7ef;
             opacity: 0;
         }
 
-        .strappata .meta .spessore {
+        .strappo .spessore {
             opacity: 1;
         }
 
-        .strappata .meta.sx {
-            transform: translateX(-115%) rotate(-6deg);
+        .strappo .meta {
+            filter: drop-shadow(0 0 14px rgba(0, 0, 0, 0.4));
         }
 
-        .strappata .meta.dx {
-            transform: translateX(115%) rotate(6deg);
+        /* grana della carta, uguale per tutte */
+        .foglio::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+                linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0 18%, rgba(0, 0, 0, 0.12) 18% 19%, transparent 19% 58%, rgba(255, 255, 255, 0.05) 58% 59%, transparent 59%),
+                radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.10), rgba(0, 0, 0, 0.30) 85%);
+            pointer-events: none;
         }
 
-        /* primo istante dello strappo: le metà si staccano appena */
-        .crepa .meta.sx {
-            transform: translateX(-14px) rotate(-0.6deg);
-            transition: transform 0.18s ease-out;
+        /* A: rosso scuro con stelline dorate */
+        .pacco .foglio {
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cpath d='M12 6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L12 14.5 8.6 16.4l.8-3.8L6.5 10l3.9-.4z' fill='%23e3b236' fill-opacity='.55'/%3E%3Ccircle cx='35' cy='33' r='1.4' fill='%23e3b236' fill-opacity='.45'/%3E%3C/svg%3E"),
+                var(--carta);
         }
 
-        .crepa .meta.dx {
-            transform: translateX(14px) rotate(0.6deg);
-            transition: transform 0.18s ease-out;
+        /* riflesso che passa sulla carta */
+        .lucido {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
         }
 
-        .crepa .meta .spessore {
-            opacity: 1;
+        .lucido::before {
+            content: "";
+            position: absolute;
+            top: -20%;
+            bottom: -20%;
+            width: 40%;
+            left: -60%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.13), transparent);
+            transform: skewX(-12deg);
+            animation: lucido 4.5s ease-in-out 1.2s infinite;
         }
 
-        .crepa .meta {
-            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.35));
+        @keyframes lucido {
+            0%   { left: -60%; }
+            45%  { left: 130%; }
+            100% { left: 130%; }
         }
 
-        /* etichetta sul nastro */
-        .cartellino {
+        /* nastri di raso */
+        .nastro {
+            position: absolute;
+            transition: transform 0.6s ease, opacity 0.6s ease;
+        }
+
+        .nastro.v {
+            top: 0;
+            bottom: 0;
+            left: calc(50% - 22px);
+            width: 44px;
+            background: linear-gradient(90deg,
+                var(--nastro-scuro) 0%,
+                var(--nastro) 18%,
+                var(--nastro-chiaro) 42%,
+                var(--nastro) 60%,
+                var(--nastro-scuro) 100%);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+        }
+
+        .nastro.o {
+            left: 0;
+            right: 0;
+            top: calc(50% - 22px);
+            height: 44px;
+            background: linear-gradient(180deg,
+                var(--nastro-scuro) 0%,
+                var(--nastro) 18%,
+                var(--nastro-chiaro) 42%,
+                var(--nastro) 60%,
+                var(--nastro-scuro) 100%);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* fiocco */
+        .fiocco {
             position: absolute;
             top: 50%;
             left: 50%;
-            z-index: 2;
             width: 190px;
-            padding: 16px 14px 14px;
-            transform: translate(-50%, -50%) rotate(-4deg);
-            background: #fbf7f0;
-            border-radius: 6px;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-            text-align: center;
-            font-size: 15px;
-            font-weight: 600;
-            line-height: 1.35;
-            color: #1b1b1b;
-            transition: opacity 0.25s;
+            height: 130px;
+            margin: -72px 0 0 -95px;
+            overflow: visible;
+            filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
+            transition: transform 0.7s cubic-bezier(0.5, -0.4, 0.7, 1), opacity 0.7s ease;
         }
 
-        /* buchino del cartellino */
-        .cartellino::before {
+        .asola,
+        .coda {
+            transform-box: fill-box;
+            transition: transform 0.45s ease, opacity 0.45s ease;
+        }
+
+        .asola.sx { transform-origin: 100% 60%; }
+        .asola.dx { transform-origin: 0% 60%; }
+        .coda.sx  { transform-origin: 100% 0%; }
+        .coda.dx  { transform-origin: 0% 0%; }
+
+        /* cartellino appeso */
+        .cartellino {
+            position: absolute;
+            top: calc(50% + 6px);
+            left: calc(50% + 28px);
+            width: 150px;
+            transform-origin: 8px 0;
+            animation: dondola 2.6s ease-in-out infinite;
+            transition: opacity 0.4s;
+        }
+
+        .cartellino .filo {
+            position: absolute;
+            top: 0;
+            left: 7px;
+            width: 1.5px;
+            height: 34px;
+            background: #e9dfc8;
+        }
+
+        .cartellino .carta-tag {
+            position: relative;
+            margin-top: 32px;
+            padding: 14px 12px 12px;
+            background: #fbf7ef;
+            border-radius: 4px 14px 14px 4px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #1b1b1b;
+        }
+
+        .cartellino .carta-tag::before {
             content: "";
             position: absolute;
-            top: 6px;
-            left: 50%;
-            width: 8px;
-            height: 8px;
-            margin-left: -4px;
+            top: -4px;
+            left: 3px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
-            background: #c9b98f;
+            background: #fbf7ef;
+            border: 2px solid #c9b98f;
         }
 
-        .cartellino.caricamento {
+        @keyframes dondola {
+            0%, 100% { transform: rotate(-12deg); }
+            50%      { transform: rotate(-4deg); }
+        }
+
+        .suggerimento {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 34px;
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+        }
+
+        /* ---------- coriandoli ---------- */
+
+        .coriandolo {
+            position: fixed;
+            top: -20px;
+            z-index: 40;
+            width: 8px;
+            height: 14px;
+            border-radius: 2px;
+            pointer-events: none;
+            animation: cade linear forwards;
+        }
+
+        @keyframes cade {
+            to {
+                transform: translate(var(--dx), 110vh) rotate(var(--giri));
+            }
+        }
+
+        /* ===================== SEQUENZA A =====================
+           cade dall'alto e rimbalza, tocco 1 il fiocco salta via,
+           tocco 2 si strappa e le metà si arricciano */
+
+        .pacco.a-entra {
+            animation: a-cade 1s cubic-bezier(0.3, 0, 0.2, 1) both;
+        }
+
+        @keyframes a-cade {
+            0%   { transform: translateY(-110%); }
+            60%  { transform: translateY(0); }
+            75%  { transform: translateY(-4%); }
+            88%  { transform: translateY(0); }
+            94%  { transform: translateY(-1%); }
+            100% { transform: translateY(0); }
+        }
+
+        .senza-fiocco .fiocco {
+            transform: translate(40px, -130vh) rotate(-70deg);
+            opacity: 0;
+        }
+
+        .senza-fiocco .cartellino {
+            opacity: 0;
+        }
+
+        .senza-fiocco .nastro.v {
+            transform: translateY(110%);
+            opacity: 0;
+        }
+
+        .senza-fiocco .nastro.o {
+            transform: translateY(70vh) rotate(4deg);
+            opacity: 0;
+        }
+
+        .aperto .meta {
+            transition: transform 1.1s cubic-bezier(0.55, 0, 0.75, 0.2), opacity 1.1s ease;
+        }
+
+        .aperto .meta.sx {
+            transform: translateX(-35%) translateY(25%) rotateY(-80deg) rotateZ(-8deg);
+            opacity: 0;
+        }
+
+        .aperto .meta.dx {
+            transform: translateX(35%) translateY(25%) rotateY(80deg) rotateZ(8deg);
+            opacity: 0;
+        }
+
+        .aperto .lucido {
+            display: none;
+        }
+
+        .cartellino .carta-tag.caricamento {
             font-family: "SF Mono", Menlo, Consolas, monospace;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 500;
             color: #6b6458;
         }
 
-        .crepa .cartellino,
-        .strappata .cartellino {
+        /* ===================== SEQUENZA A =====================
+           cade dall'alto e rimbalza, tocco 1 il fiocco salta via,
+           tocco 2 si strappa e le metà si arricciano */
+
+        .pacco.a-entra {
+            animation: a-cade 1s cubic-bezier(0.3, 0, 0.2, 1) both;
+        }
+
+        @keyframes a-cade {
+            0%   { transform: translateY(-110%); }
+            60%  { transform: translateY(0); }
+            75%  { transform: translateY(-4%); }
+            88%  { transform: translateY(0); }
+            94%  { transform: translateY(-1%); }
+            100% { transform: translateY(0); }
+        }
+
+        .senza-fiocco .fiocco {
+            transform: translate(40px, -130vh) rotate(-70deg);
             opacity: 0;
+        }
+
+        .senza-fiocco .cartellino {
+            opacity: 0;
+        }
+
+        .senza-fiocco .nastro.v {
+            transform: translateY(110%);
+            opacity: 0;
+        }
+
+        .senza-fiocco .nastro.o {
+            transform: translateY(70vh) rotate(4deg);
+            opacity: 0;
+        }
+
+        .aperto .meta {
+            transition: transform 1.1s cubic-bezier(0.55, 0, 0.75, 0.2), opacity 1.1s ease;
+        }
+
+        .aperto .meta.sx {
+            transform: translateX(-35%) translateY(25%) rotateY(-80deg) rotateZ(-8deg);
+            opacity: 0;
+        }
+
+        .aperto .meta.dx {
+            transform: translateX(35%) translateY(25%) rotateY(80deg) rotateZ(8deg);
+            opacity: 0;
+        }
+
+        .aperto .lucido {
+            display: none;
         }
 
         /* pubblicità finta */
@@ -510,7 +722,7 @@
 
     </main>
 
-    <div class="carta-regalo nascosto" id="carta-regalo">
+    <div class="pacco colori nascosto" id="pacco">
         <div class="meta sx">
             <div class="spessore" id="spessore-sx"></div>
             <div class="foglio" id="foglio-sx"></div>
@@ -519,7 +731,50 @@
             <div class="spessore" id="spessore-dx"></div>
             <div class="foglio" id="foglio-dx"></div>
         </div>
-        <div class="cartellino" id="cartellino"></div>
+
+        <div class="lucido"></div>
+
+        <div class="nastro v"></div>
+        <div class="nastro o"></div>
+
+        <svg class="fiocco" viewBox="0 0 190 130" aria-hidden="true">
+            <defs>
+                <linearGradient id="raso" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" style="stop-color: var(--nastro-chiaro)"/>
+                    <stop offset="0.55" style="stop-color: var(--nastro)"/>
+                    <stop offset="1" style="stop-color: var(--nastro-scuro)"/>
+                </linearGradient>
+                <linearGradient id="raso-coda" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" style="stop-color: var(--nastro-scuro)"/>
+                    <stop offset="0.45" style="stop-color: var(--nastro-chiaro)"/>
+                    <stop offset="1" style="stop-color: var(--nastro)"/>
+                </linearGradient>
+            </defs>
+
+            <path class="coda sx" d="M88 70 L58 128 L72 121 L80 130 L98 74 Z" fill="url(#raso-coda)"/>
+            <path class="coda dx" d="M102 70 L132 128 L118 121 L110 130 L92 74 Z" fill="url(#raso-coda)"/>
+
+            <g class="asola sx">
+                <path d="M95 64 C 70 10, 8 8, 14 50 C 18 82, 66 84, 95 64 Z" fill="url(#raso)"/>
+                <path d="M95 64 C 74 34, 34 30, 34 52 C 36 68, 68 72, 95 64 Z" fill="var(--nastro-scuro)" opacity="0.55"/>
+                <path d="M30 26 C 44 18, 62 22, 74 34" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <g class="asola dx">
+                <path d="M95 64 C 120 10, 182 8, 176 50 C 172 82, 124 84, 95 64 Z" fill="url(#raso)"/>
+                <path d="M95 64 C 116 34, 156 30, 156 52 C 154 68, 122 72, 95 64 Z" fill="var(--nastro-scuro)" opacity="0.55"/>
+                <path d="M160 26 C 146 18, 128 22, 116 34" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
+            </g>
+
+            <rect class="nodo" x="82" y="50" width="26" height="28" rx="9" fill="url(#raso)" stroke="var(--nastro-scuro)" stroke-width="1.5"/>
+        </svg>
+
+        <div class="cartellino">
+            <div class="filo"></div>
+            <div class="carta-tag" id="testo-tag">Tocca o trascina per strappare</div>
+        </div>
+
+        <div class="suggerimento" id="suggerimento"></div>
     </div>
 
     <aside class="annuncio" id="annuncio">
@@ -732,35 +987,61 @@
     });
 
 
-    // ---------- carta regalo a tutto schermo ----------
+    // ---------- carta regalo ----------
 
-    const carta = $("carta-regalo");
-    const cartellino = $("cartellino");
-    let strappabile = false;
+    const pacco = $("pacco");
+    const testoTag = $("testo-tag");
+    let fasePacco = 0;
+    let paccoPronto = false;
 
     // linea dello strappo: verticale, irregolare, diversa ogni volta
-    function preparaStrappo() {
-        const punti = [];
-        const passi = 28;
+    let punti = [];
+
+    function nuovaLinea() {
+        punti = [];
+        const passi = 34;
 
         for (let i = 0; i <= passi; i++) {
-            const y = (i / passi * 100).toFixed(2);
-            const x = (Math.random() * 16 - 8).toFixed(1);
-            punti.push([x, y]);
+            punti.push({
+                y: i / passi * 100,
+                x: Math.random() * 18 - 9,
+                bordo: 3 + Math.random() * 6
+            });
         }
+    }
 
-        // il bordo bianco segue lo strappo ma sporge di qualche pixel, in modo irregolare
-        const sporgenza = () => (3 + Math.random() * 5).toFixed(1);
+    function disegnaStrappo(aperto) {
+        const larghezza = aperto ? 14 : 0;
 
-        const lineaSx = punti.map(([x, y]) => `calc(50% + ${x}px) ${y}%`);
-        const lineaDx = [...lineaSx].reverse();
-        const bordoSx = punti.map(([x, y]) => `calc(50% + ${x}px + ${sporgenza()}px) ${y}%`);
-        const bordoDx = [...punti].reverse().map(([x, y]) => `calc(50% + ${x}px - ${sporgenza()}px) ${y}%`);
+        const linea = (lato, conBordo) => punti.map((p) => {
+            const segno = lato === "sx" ? -1 : 1;
+            const spostamento = larghezza * (1 - p.y / 100 * 0.85);
+            const extra = conBordo ? -segno * p.bordo : 0;
+            const sovrapposto = aperto ? 0 : -segno;   // da chiuso le metà si sovrappongono di 1px, niente riga visibile
+            return `calc(50% + ${p.x + segno * spostamento + extra + sovrapposto}px) ${p.y}%`;
+        });
 
-        $("foglio-sx").style.clipPath = `polygon(0 0, ${lineaSx.join(", ")}, 0 100%)`;
-        $("spessore-sx").style.clipPath = `polygon(0 0, ${bordoSx.join(", ")}, 0 100%)`;
-        $("foglio-dx").style.clipPath = `polygon(100% 0, 100% 100%, ${lineaDx.join(", ")})`;
-        $("spessore-dx").style.clipPath = `polygon(100% 0, 100% 100%, ${bordoDx.join(", ")})`;
+        $("foglio-sx").style.clipPath = `polygon(0 0, ${linea("sx", false).join(", ")}, 0 100%)`;
+        $("spessore-sx").style.clipPath = `polygon(0 0, ${linea("sx", true).join(", ")}, 0 100%)`;
+        $("foglio-dx").style.clipPath = `polygon(100% 0, 100% 100%, ${linea("dx", false).reverse().join(", ")})`;
+        $("spessore-dx").style.clipPath = `polygon(100% 0, 100% 100%, ${linea("dx", true).reverse().join(", ")})`;
+    }
+
+    function coriandoli() {
+        const colori = ["#e3b236", "#cf2e36", "#1d4e37", "#ffffff", "#f8de86", "#1a73e8"];
+
+        for (let i = 0; i < 70; i++) {
+            const c = document.createElement("div");
+            c.className = "coriandolo";
+            c.style.left = Math.random() * 100 + "vw";
+            c.style.background = colori[i % colori.length];
+            c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+            c.style.setProperty("--giri", (Math.random() * 900 + 200) + "deg");
+            c.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+            c.style.animationDelay = (Math.random() * 0.4) + "s";
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 4000);
+        }
     }
 
     async function caricamento(nome) {
@@ -771,11 +1052,16 @@
         $("dopo").classList.add("nascosto");
         mostra("schermata-risultato");
 
-        preparaStrappo();
-        strappabile = false;
-        carta.className = "carta-regalo";
-        void carta.offsetWidth;
-        carta.classList.add("aperta");
+        // il pacco cade dall'alto
+        fasePacco = 0;
+        paccoPronto = false;
+        $("suggerimento").textContent = "";
+        nuovaLinea();
+        disegnaStrappo(false);
+
+        pacco.className = "pacco colori";
+        void pacco.offsetWidth;
+        pacco.classList.add("a-entra");
 
         // frasi di caricamento sul cartellino
         const frasi = [...FRASI_CARICAMENTO]
@@ -784,48 +1070,56 @@
 
         frasi.push("Ok.");
 
-        cartellino.classList.add("caricamento");
-        await aspetta(700);
+        testoTag.classList.add("caricamento");
+        testoTag.textContent = "...";
+        await aspetta(1100);
+        pacco.classList.remove("a-entra");
 
         for (let i = 0; i < frasi.length; i++) {
-            cartellino.textContent = frasi[i];
+            testoTag.textContent = frasi[i];
             await aspetta(i === frasi.length - 1 ? 700 : 1300);
         }
 
-        cartellino.classList.remove("caricamento");
-        cartellino.textContent = "Tocca o trascina per strappare";
-        strappabile = true;
+        testoTag.classList.remove("caricamento");
+        testoTag.textContent = "Tocca o trascina per strappare";
+        paccoPronto = true;
     }
 
-    function strappa() {
-        if (!strappabile) return;
-        strappabile = false;
+    pacco.addEventListener("pointerdown", () => {
+        if (!paccoPronto) return;
 
-        carta.classList.add("crepa");
+        // 1° tocco: il fiocco salta via e i nastri cadono
+        if (fasePacco === 0) {
+            fasePacco = 1;
+            pacco.classList.add("senza-fiocco");
+            $("suggerimento").textContent = "Ancora.";
+            return;
+        }
 
-        setTimeout(() => {
-            carta.classList.remove("crepa");
-            carta.classList.add("strappata");
-        }, 180);
+        // 2° tocco: strappo
+        if (fasePacco === 1) {
+            fasePacco = 2;
+            $("suggerimento").textContent = "";
 
-        salvaScoperte(leggiScoperte() + 1);
+            pacco.classList.add("strappo");
+            disegnaStrappo(true);
+            salvaScoperte(leggiScoperte() + 1);
 
-        // il nome entra mentre la carta si apre
-        const nome = $("nome");
-        nome.style.animation = "none";
-        void nome.offsetWidth;
-        nome.style.animation = "";
+            setTimeout(() => {
+                pacco.classList.add("aperto");
 
-        setTimeout(() => {
-            $("dopo").classList.remove("nascosto");
-        }, 900);
+                const nome = $("nome");
+                nome.style.animation = "none";
+                void nome.offsetWidth;
+                nome.style.animation = "";
 
-        setTimeout(() => {
-            carta.classList.add("nascosto");
-        }, 1300);
-    }
+                coriandoli();
+            }, 160);
 
-    carta.addEventListener("pointerdown", strappa);
+            setTimeout(() => $("dopo").classList.remove("nascosto"), 1000);
+            setTimeout(() => pacco.classList.add("nascosto"), 1400);
+        }
+    });
 
 
     // ---------- il sito si ricorda di te ----------
@@ -868,7 +1162,13 @@
         "Il tuo budget è basso? Clicca qui per sentirti meno in colpa",
         "Scopri il trucco che i negozi odiano: regalare un buono Amazon da 10€",
         "Mamme di Fontanellato scioccate da questo regalo",
-        "Ultim'ora: ragazzo salumiere trovato con due etti di culatello nello zaino"
+        "Ultim'ora a Salsomaggiore: ragazzo salumiere trovato con due etti di culatello nello zaino",
+        "Babbi Natale hot a 2 km da te vogliono consegnare",
+        "Scopri il trucco dei folletti per non spendere nulla",
+        "Il tuo pacco Amazon è fermo in dogana al Polo Nord",
+        "Non sai cosa comprare? Chiedi a ChatGPT, pigro",
+        "Attenzione: rischio altissimo di regalo riciclato",
+        "Allerta meteo: previsto gelo quando aprirà il tuo pacco"
     ];
 
     const INSULTO = "Coglione, pensa a trovare qualcosa di originale.";
