@@ -930,6 +930,45 @@
             flex: none;
         }
 
+        .gogna-categoria {
+            max-width: 360px;
+            margin: 0 auto 14px;
+            background: #fff;
+            border: 1px solid #ded7c9;
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: left;
+        }
+
+        .gogna-categoria h3 {
+            margin: 0 0 2px;
+            font-size: 17px;
+        }
+
+        .gogna-categoria .spiega {
+            margin: 0 0 8px;
+            font-size: 13px;
+            color: #6b6458;
+        }
+
+        .gogna-riga {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-top: 1px solid #f0ebe1;
+            font-size: 15px;
+        }
+
+        .gogna-riga b {
+            white-space: nowrap;
+        }
+
+        .gogna-vuota {
+            font-size: 14px;
+            color: #a59d8f;
+            font-style: italic;
+        }
+
         .invia-voto:disabled {
             opacity: 0.35;
         }
@@ -959,6 +998,7 @@
             </div>
 
             <button type="button" data-voce="classifica">Classifica regali peggiori</button>
+            <button type="button" data-voce="vergogna">Classifica della vergogna</button>
             <button type="button" data-voce="privacy">Privacy</button>
             <button type="button" data-voce="esci">Esci</button>
         </div>
@@ -974,6 +1014,13 @@
                 <button type="button" class="pieno" id="si-teo">Vota</button>
             </div>
         </div>
+    </div>
+
+    <div class="votazione nascosto" id="vergogna">
+        <button class="chiudi-votazione" id="chiudi-vergogna" type="button" aria-label="Chiudi">×</button>
+        <h2>Classifica della vergogna</h2>
+        <p class="istruzioni">Aggiornata dal vivo. Sappiamo tutto.</p>
+        <div id="gogna"></div>
     </div>
 
     <div class="votazione nascosto" id="votazione">
@@ -1239,6 +1286,39 @@
     }
 
 
+    // ---------- registro nel foglio Google ----------
+
+    function ricorda(chiave, valore) {
+        try {
+            if (valore === undefined) return localStorage.getItem(chiave);
+            localStorage.setItem(chiave, valore);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    let DISPOSITIVO = ricorda("ss26_dispositivo");
+    if (!DISPOSITIVO) {
+        DISPOSITIVO = Math.random().toString(36).slice(2, 10);
+        ricorda("ss26_dispositivo", DISPOSITIVO);
+    }
+
+    let codiceAttuale = ricorda("ss26_codice") || "";
+
+    function registra(tipo, dettaglio = "") {
+        fetch(URL_VOTI, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({
+                tipo: tipo,
+                dettaglio: String(dettaglio),
+                dispositivo: DISPOSITIVO,
+                codice: codiceAttuale
+            })
+        }).catch(() => {});
+    }
+
+
     // ---------- sblocco del nome ----------
 
     async function sblocca(codice) {
@@ -1310,6 +1390,7 @@
 
         if (DATI.nomi.includes(scritto.toLowerCase())) {
             sbaglio(FRASE_NOME);
+            registra("nome_scritto", scritto);
             return;
         }
 
@@ -1320,6 +1401,7 @@
         if (!nome) {
             erroriDiFila++;
             tentativiTotali++;
+            registra("codice_sbagliato", codice);
 
             if (erroriDiFila >= 5) {
                 sbaglio(fraseTroppiErrori().replace("[X]", tentativiTotali));
@@ -1331,6 +1413,19 @@
 
         erroriDiFila = 0;
         $("codice").blur();
+
+        codiceAttuale = codice;
+        ricorda("ss26_codice", codice);
+        registra("scoperto");
+
+        // chi sei? serve per i messaggi personalizzati quando torni
+        fetch(URL_VOTI + "?azione=chi&codice=" + encodeURIComponent(codice))
+            .then((risposta) => risposta.json())
+            .then((dati) => {
+                if (dati.nome) ricorda("ss26_nome", dati.nome);
+            })
+            .catch(() => {});
+
         await caricamento(nome);
     });
 
@@ -1341,6 +1436,7 @@
     const testoTag = $("testo-tag");
     let fasePacco = 0;
     let paccoPronto = false;
+    let momentoPronto = 0;
 
     // linea dello strappo: verticale, irregolare, diversa ogni volta
     let punti = [];
@@ -1433,6 +1529,7 @@
         testoTag.classList.remove("caricamento");
         testoTag.textContent = "Tocca o trascina per strappare";
         paccoPronto = true;
+        momentoPronto = Date.now();
     }
 
     pacco.addEventListener("pointerdown", () => {
@@ -1450,6 +1547,7 @@
         if (fasePacco === 1) {
             fasePacco = 2;
             $("suggerimento").textContent = "";
+            registra("strappo", ((Date.now() - momentoPronto) / 1000).toFixed(1));
 
             pacco.classList.add("strappo");
             disegnaStrappo(true);
@@ -1493,12 +1591,19 @@
     }
 
     const scoperte = leggiScoperte();
+    const tuoNome = ricorda("ss26_nome");
+    let ritorno = "";
 
     if (scoperte === 1) {
-        $("ritorno").textContent = "Di nuovo tu? Il nome è sempre quello.";
-        $("ritorno").classList.remove("nascosto");
-    } else if (scoperte >= 2) {
-        $("ritorno").textContent = "Te lo scriviamo sulla mano?";
+        ritorno = tuoNome ? `Di nuovo tu, ${tuoNome}? Il nome è sempre quello.` : "Di nuovo tu? Il nome è sempre quello.";
+    } else if (scoperte === 2) {
+        ritorno = tuoNome ? `${tuoNome}, te lo scriviamo sulla mano?` : "Te lo scriviamo sulla mano?";
+    } else if (scoperte >= 3) {
+        ritorno = tuoNome ? `${tuoNome}, è la ${scoperte + 1}ª volta. Il nome non cambia.` : `È la ${scoperte + 1}ª volta. Il nome non cambia.`;
+    }
+
+    if (ritorno) {
+        $("ritorno").textContent = ritorno;
         $("ritorno").classList.remove("nascosto");
     }
 
@@ -1557,6 +1662,7 @@
         if (insultoAttivo) return;
 
         insultoAttivo = true;
+        registra("pubblicita", testoAnnuncio.textContent);
         cambiaAnnuncio(INSULTO, true);
 
         setTimeout(() => {
@@ -1613,8 +1719,16 @@
         voce.addEventListener("click", (evento) => {
             evento.stopPropagation();
 
+            registra("menu", voce.dataset.voce);
+
             if (voce.dataset.voce === "impostazioni") {
                 $("impostazioni").classList.toggle("nascosto");
+                return;
+            }
+
+            if (voce.dataset.voce === "vergogna") {
+                $("menu-pannello").classList.add("nascosto");
+                apriVergogna();
                 return;
             }
 
@@ -1704,6 +1818,7 @@
         const nomeAlPosto = (n) => Object.keys(posti).find((foto) => posti[foto] === n);
 
         const voto = {
+            tipo: "voto",
             primo: nomeAlPosto("1"),
             secondo: nomeAlPosto("2"),
             terzo: nomeAlPosto("3")
@@ -1720,6 +1835,105 @@
     });
 
 
+    // ---------- classifica della vergogna ----------
+
+    const CATEGORIE_VERGOGNA = [
+        { chiave: "sbirciate",  titolo: "Il più curioso",  spiega: "Ha scritto il nome di qualcuno per sbirciare",   unita: "volte" },
+        { chiave: "errori",     titolo: "Dita di burro",   spiega: "Codici sbagliati",                               unita: "errori" },
+        { chiave: "aperture",   titolo: "Il più ansioso",  spiega: "Volte che ha controllato il nome",               unita: "volte" },
+        { chiave: "pubblicita", titolo: "Il credulone",    spiega: "Click sulla pubblicità",                         unita: "click" },
+        { chiave: "fughe",      titolo: "Il cacciatore",   spiega: "Inseguimenti al pulsante \"ripesca\"",          unita: "tentativi" },
+        { chiave: "lentezza",   titolo: "Il bradipo",      spiega: "Tempo per strappare la carta",                   unita: "secondi" }
+    ];
+
+    function rigaGogna(sinistra, destra) {
+        const riga = document.createElement("div");
+        riga.className = "gogna-riga";
+
+        const nome = document.createElement("span");
+        nome.textContent = sinistra;
+        riga.appendChild(nome);
+
+        if (destra) {
+            const valore = document.createElement("b");
+            valore.textContent = destra;
+            riga.appendChild(valore);
+        }
+
+        return riga;
+    }
+
+    function scatolaGogna(titolo, spiega) {
+        const scatola = document.createElement("div");
+        scatola.className = "gogna-categoria";
+
+        const h = document.createElement("h3");
+        h.textContent = titolo;
+        scatola.appendChild(h);
+
+        const p = document.createElement("p");
+        p.className = "spiega";
+        p.textContent = spiega;
+        scatola.appendChild(p);
+
+        return scatola;
+    }
+
+    function vuoto(testo) {
+        const v = document.createElement("div");
+        v.className = "gogna-vuota";
+        v.textContent = testo;
+        return v;
+    }
+
+    async function apriVergogna() {
+        const gogna = $("gogna");
+        gogna.replaceChildren(vuoto("Calcolo delle figuracce..."));
+
+        $("vergogna").classList.remove("nascosto");
+        $("vergogna").scrollTop = 0;
+
+        try {
+            const risposta = await fetch(URL_VOTI + "?azione=classifica");
+            const dati = await risposta.json();
+
+            gogna.replaceChildren();
+
+            for (const c of CATEGORIE_VERGOGNA) {
+                const scatola = scatolaGogna(c.titolo, c.spiega);
+                const elenco = dati[c.chiave] || [];
+
+                if (elenco.length === 0) {
+                    scatola.appendChild(vuoto("Nessuno, per ora."));
+                } else {
+                    elenco.forEach((voce, i) => {
+                        scatola.appendChild(rigaGogna(`${i + 1}. ${voce.nome}`, `${voce.valore} ${c.unita}`));
+                    });
+                }
+
+                gogna.appendChild(scatola);
+            }
+
+            const mancano = scatolaGogna("Non pervenuti", "Non hanno ancora scoperto a chi fare il regalo");
+            const elencoMancano = dati.mancano || [];
+
+            if (elencoMancano.length === 0) {
+                mancano.appendChild(vuoto("Tutti presenti. Incredibile."));
+            } else {
+                mancano.appendChild(rigaGogna(elencoMancano.join(", ")));
+            }
+
+            gogna.appendChild(mancano);
+        } catch (e) {
+            gogna.replaceChildren(vuoto("Classifica non disponibile. Anche lei si vergogna. Riprova più tardi."));
+        }
+    }
+
+    $("chiudi-vergogna").addEventListener("click", () => {
+        $("vergogna").classList.add("nascosto");
+    });
+
+
     // ---------- pulsante "Non mi piace, ripesca" ----------
 
     const ripesca = $("ripesca");
@@ -1732,6 +1946,7 @@
 
         evento.preventDefault();
         fughe++;
+        registra("fuga_ripesca");
         ignoraClick = true;
 
         const larghezza = ripesca.offsetWidth;
@@ -1769,6 +1984,7 @@
         }
 
         const nome = $("nome").textContent;
+        registra("ripesca_preso");
         ripesca.classList.add("nascosto");
         $("presa-in-giro").textContent = "";
 
