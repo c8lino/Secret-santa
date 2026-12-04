@@ -1050,7 +1050,6 @@
         $("commento").textContent = fraseCommento();
         $("etichetta").textContent = "Devi fare il regalo a";
         $("dopo").classList.add("nascosto");
-        mostra("schermata-risultato");
 
         // il pacco cade dall'alto
         fasePacco = 0;
@@ -1074,6 +1073,9 @@
         testoTag.textContent = "...";
         await aspetta(1100);
         pacco.classList.remove("a-entra");
+
+        // solo ora, con la carta che copre tutto, sotto c'è il nome
+        mostra("schermata-risultato");
 
         for (let i = 0; i < frasi.length; i++) {
             testoTag.textContent = frasi[i];
