@@ -930,45 +930,6 @@
             flex: none;
         }
 
-        .gogna-categoria {
-            max-width: 360px;
-            margin: 0 auto 14px;
-            background: #fff;
-            border: 1px solid #ded7c9;
-            border-radius: 12px;
-            padding: 14px 16px;
-            text-align: left;
-        }
-
-        .gogna-categoria h3 {
-            margin: 0 0 2px;
-            font-size: 17px;
-        }
-
-        .gogna-categoria .spiega {
-            margin: 0 0 8px;
-            font-size: 13px;
-            color: #6b6458;
-        }
-
-        .gogna-riga {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
-            border-top: 1px solid #f0ebe1;
-            font-size: 15px;
-        }
-
-        .gogna-riga b {
-            white-space: nowrap;
-        }
-
-        .gogna-vuota {
-            font-size: 14px;
-            color: #a59d8f;
-            font-style: italic;
-        }
-
         .invia-voto:disabled {
             opacity: 0.35;
         }
@@ -998,7 +959,6 @@
             </div>
 
             <button type="button" data-voce="classifica">Classifica regali peggiori</button>
-            <button type="button" data-voce="vergogna">Classifica della vergogna</button>
             <button type="button" data-voce="privacy">Privacy</button>
             <button type="button" data-voce="esci">Esci</button>
         </div>
@@ -1014,13 +974,6 @@
                 <button type="button" class="pieno" id="si-teo">Vota</button>
             </div>
         </div>
-    </div>
-
-    <div class="votazione nascosto" id="vergogna">
-        <button class="chiudi-votazione" id="chiudi-vergogna" type="button" aria-label="Chiudi">×</button>
-        <h2>Classifica della vergogna</h2>
-        <p class="istruzioni">Aggiornata dal vivo. Sappiamo tutto.</p>
-        <div id="gogna"></div>
     </div>
 
     <div class="votazione nascosto" id="votazione">
@@ -1726,11 +1679,6 @@
                 return;
             }
 
-            if (voce.dataset.voce === "vergogna") {
-                $("menu-pannello").classList.add("nascosto");
-                apriVergogna();
-                return;
-            }
 
             avviso(RISPOSTE_MENU[voce.dataset.voce]);
 
@@ -1832,105 +1780,6 @@
 
         $("votazione").classList.add("nascosto");
         avviso("Grazie. Il tuo voto non conta.");
-    });
-
-
-    // ---------- classifica della vergogna ----------
-
-    const CATEGORIE_VERGOGNA = [
-        { chiave: "sbirciate",  titolo: "Il più curioso",  spiega: "Ha scritto il nome di qualcuno per sbirciare",   unita: "volte" },
-        { chiave: "errori",     titolo: "Dita di burro",   spiega: "Codici sbagliati",                               unita: "errori" },
-        { chiave: "aperture",   titolo: "Il più ansioso",  spiega: "Volte che ha controllato il nome",               unita: "volte" },
-        { chiave: "pubblicita", titolo: "Il credulone",    spiega: "Click sulla pubblicità",                         unita: "click" },
-        { chiave: "fughe",      titolo: "Il cacciatore",   spiega: "Inseguimenti al pulsante \"ripesca\"",          unita: "tentativi" },
-        { chiave: "lentezza",   titolo: "Il bradipo",      spiega: "Tempo per strappare la carta",                   unita: "secondi" }
-    ];
-
-    function rigaGogna(sinistra, destra) {
-        const riga = document.createElement("div");
-        riga.className = "gogna-riga";
-
-        const nome = document.createElement("span");
-        nome.textContent = sinistra;
-        riga.appendChild(nome);
-
-        if (destra) {
-            const valore = document.createElement("b");
-            valore.textContent = destra;
-            riga.appendChild(valore);
-        }
-
-        return riga;
-    }
-
-    function scatolaGogna(titolo, spiega) {
-        const scatola = document.createElement("div");
-        scatola.className = "gogna-categoria";
-
-        const h = document.createElement("h3");
-        h.textContent = titolo;
-        scatola.appendChild(h);
-
-        const p = document.createElement("p");
-        p.className = "spiega";
-        p.textContent = spiega;
-        scatola.appendChild(p);
-
-        return scatola;
-    }
-
-    function vuoto(testo) {
-        const v = document.createElement("div");
-        v.className = "gogna-vuota";
-        v.textContent = testo;
-        return v;
-    }
-
-    async function apriVergogna() {
-        const gogna = $("gogna");
-        gogna.replaceChildren(vuoto("Calcolo delle figuracce..."));
-
-        $("vergogna").classList.remove("nascosto");
-        $("vergogna").scrollTop = 0;
-
-        try {
-            const risposta = await fetch(URL_VOTI + "?azione=classifica");
-            const dati = await risposta.json();
-
-            gogna.replaceChildren();
-
-            for (const c of CATEGORIE_VERGOGNA) {
-                const scatola = scatolaGogna(c.titolo, c.spiega);
-                const elenco = dati[c.chiave] || [];
-
-                if (elenco.length === 0) {
-                    scatola.appendChild(vuoto("Nessuno, per ora."));
-                } else {
-                    elenco.forEach((voce, i) => {
-                        scatola.appendChild(rigaGogna(`${i + 1}. ${voce.nome}`, `${voce.valore} ${c.unita}`));
-                    });
-                }
-
-                gogna.appendChild(scatola);
-            }
-
-            const mancano = scatolaGogna("Non pervenuti", "Non hanno ancora scoperto a chi fare il regalo");
-            const elencoMancano = dati.mancano || [];
-
-            if (elencoMancano.length === 0) {
-                mancano.appendChild(vuoto("Tutti presenti. Incredibile."));
-            } else {
-                mancano.appendChild(rigaGogna(elencoMancano.join(", ")));
-            }
-
-            gogna.appendChild(mancano);
-        } catch (e) {
-            gogna.replaceChildren(vuoto("Classifica non disponibile. Anche lei si vergogna. Riprova più tardi."));
-        }
-    }
-
-    $("chiudi-vergogna").addEventListener("click", () => {
-        $("vergogna").classList.add("nascosto");
     });
 
 
